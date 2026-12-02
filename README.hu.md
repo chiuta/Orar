@@ -74,7 +74,7 @@ A román a referencianyelv. Az angol a románnal együtt készült, de anyanyelv
 
 ## Licenc
 
-Licenc: MIT — lásd a `LICENSE` fájlt az adattár gyökérkönyvtárában.
+Licenc: Apache-2.0 — lásd a `LICENSE` fájlt az adattár gyökérkönyvtárában.
 
 ## Előzmények
 

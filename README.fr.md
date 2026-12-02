@@ -74,7 +74,7 @@ Le roumain est la langue de référence. L'anglais est rédigé en même temps q
 
 ## Licence
 
-Licence : MIT — voir le fichier `LICENSE` à la racine du dépôt.
+Licence : Apache-2.0 — voir le fichier `LICENSE` à la racine du dépôt.
 
 ## Historique
 

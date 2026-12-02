@@ -75,7 +75,7 @@ Româna este limba de referință. Engleza este scrisă împreună cu româna, d
 
 ## Licență
 
-Licență: MIT — vezi fișierul `LICENSE` din rădăcina depozitului.
+Licență: Apache-2.0 — vezi fișierul `LICENSE` din rădăcina depozitului.
 
 ## Istoric
 

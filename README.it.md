@@ -74,7 +74,7 @@ Il rumeno è la lingua di riferimento. L'inglese è scritto insieme al rumeno, m
 
 ## Licenza
 
-Licenza: MIT — vedi il file `LICENSE` nella radice del repository.
+Licenza: Apache-2.0 — vedi il file `LICENSE` nella radice del repository.
 
 ## Cronologia
 
