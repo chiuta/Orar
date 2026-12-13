@@ -2,6 +2,10 @@
 
 Format: SemVer MAJOR.MINOR.PATCH. Date: AAAA-LL-ZZ.
 
+## Nelansat
+
+- Import copie de siguranță: blocurile de date trebuie să fie JSON valid și fișierul sub 32 MB, altfel importul e refuzat înainte să se suprascrie datele existente; test `tests/backup-validate.test.mjs`.
+
 ## 2.3.5 — 2026-12-13
 
 SEO: adresă canonică pe domeniul propriu, Open Graph și Twitter complete, JSON-LD, robots.txt și sitemap.xml; descrierea paginii adusă la 110–160 de caractere unde era cazul.
