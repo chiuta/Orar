@@ -561,7 +561,7 @@ await T('pornire: fără erori, fără CSP, fără rețea; meta, versiune, CSP e
   assert.equal(dirs['img-src'], "'self' data: blob:"); assert.equal(dirs['media-src'], 'data: blob:'); assert.equal(dirs['font-src'], 'data:'); assert.equal(dirs['style-src'], "'unsafe-inline'");
   assert.ok(!/unsafe-(inline|eval)/.test(dirs['script-src']));
   // scripturi executabile inline: kit (#fff-kit), înregistrare PWA și aplicația; JSON-urile (fff-i18n, fff-info) nu se execută
-  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/src=/.test(m[1]) && !/type="application\/json"/.test(m[1]) && m[2].trim());
+  const scripts = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/src=/.test(m[1]) && !/type="application\/(ld\+)?json"/.test(m[1]) && m[2].trim());
   assert.ok(scripts.length >= 3, 'kit (module) + pwa + aplicație');
   assert.equal((dirs['script-src'].match(/sha256-/g) || []).length, scripts.length, 'un hash per script');
   for (const m of scripts) assert.ok(dirs['script-src'].includes("'sha256-" + crypto.createHash('sha256').update(m[2], 'utf8').digest('base64') + "'"), 'hash CSP al scriptului ' + m[2].slice(0, 30));
