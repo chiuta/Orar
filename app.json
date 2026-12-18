@@ -20,8 +20,8 @@
     "clepsidra.events",
     "clepsidra.schedule"
   ],
-  "sizeBytes": 1052108,
-  "sha256": "6a05e2fab3de1c49265b0c8f679bb5c06f61eb0c9f66d845d8c459aca5570764",
+  "sizeBytes": 1083225,
+  "sha256": "e3b9e55508440e56909762cb369b4ddeadd9bf3530d1715c16ad58fabdbcc2eb",
   "csp": {
     "present": true,
     "directives": {
@@ -68,6 +68,7 @@
       "share",
       "ux",
       "label",
+      "quality",
       "bundle",
       "qr",
       "p2p",
@@ -77,7 +78,7 @@
     ]
   },
   "kit": {
-    "version": "1.8.2",
+    "version": "1.8.3",
     "modules": [
       "core",
       "exit",
@@ -86,6 +87,7 @@
       "share",
       "ux",
       "label",
+      "quality",
       "bundle",
       "qr",
       "p2p",
@@ -100,5 +102,16 @@
       "rule": "unprefixed-storage",
       "reason": "Cheile „clepsidra.schedule” și „clepsidra.events” nu sunt chei de stocare ale Orar: sunt nume de câmpuri din copia .fff.json a aplicației CLEPSIDRA, citite doar la importul explicit al unui fișier. Orar își păstrează datele sub fff.orar.*."
     }
-  ]
+  ],
+  "quality": {
+    "scores": {
+      "perf": 38,
+      "a11y": 100,
+      "bp": 100,
+      "seo": 92
+    },
+    "date": "2026-12-18",
+    "tool": "Lighthouse 12.8.2",
+    "note": "emulare mobil, rețea 4G încetinită, server local fără compresie"
+  }
 }
