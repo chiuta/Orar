@@ -20,13 +20,13 @@
     "clepsidra.events",
     "clepsidra.schedule"
   ],
-  "sizeBytes": 1084840,
-  "sha256": "876643dad0fad568d848e3528c60294b3166a63b9bc94a14cfb28d5ea72a810e",
+  "sizeBytes": 1087278,
+  "sha256": "22313db81d6626d58905bf36f63776c206d31288a69c88f90cde9608b0d0a733",
   "csp": {
     "present": true,
     "directives": {
       "default-src": "'none'",
-      "script-src": "sha256×11",
+      "script-src": "sha256×12",
       "style-src": "'unsafe-inline'",
       "img-src": "'self' data: blob:",
       "media-src": "data: blob:",
