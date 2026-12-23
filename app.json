@@ -20,8 +20,8 @@
     "clepsidra.events",
     "clepsidra.schedule"
   ],
-  "sizeBytes": 1087278,
-  "sha256": "22313db81d6626d58905bf36f63776c206d31288a69c88f90cde9608b0d0a733",
+  "sizeBytes": 1087271,
+  "sha256": "a76c5f314b4045a0f1074410a8b1908140baf84c4bfcc209b8ee504999ab7aa2",
   "csp": {
     "present": true,
     "directives": {
