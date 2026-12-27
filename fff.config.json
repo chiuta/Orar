@@ -1,4 +1,5 @@
 {
+ "foreignKeys": ["clepsidra.*"],
  "exceptions": [
   {
    "rule": "unprefixed-storage",
