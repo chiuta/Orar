@@ -8608,7 +8608,7 @@ dialog.fff-p2p .fff-p2p-warn{background:#3b2f0e;color:#ffe9b0;border-color:#d9a4
 <meta name="application-version" content="2.4.1">
 <meta name="last-updated" content="2026-12-27">
 <meta name="color-scheme" content="light dark">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xfi2lWpNsue3ofcSa6nKIqNj6Ud5N0Nl6+HJdsYSgNY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-5D4wNA0gquvq7Sf61eBW89gB3HsUgFRodwfD+xqdJ1A=' 'sha256-MTZjqdVUjV1hsF+JhmCtgeDHYfAsTrG21UtziozQcuk=' 'sha256-rk1tEqPINsoGRgCwen12cpcoXasuC27fzsuWLYZBRUo=' 'sha256-XfRhY2ZmUcUZgauUQmAyGP6ApIothf7mId/J1/L8Jic=' 'sha256-iVTpW3x9Jo/2JJE9gW0n0V8OrD0dojY1QOTkszlfuvg=' 'sha256-YO40Pa9U54kBXfBS8s7ySLVhwIuT7JC9cMSApha5DIk=' 'sha256-9BOrz8X0OmheSjDzP21CGRPR2K1SfyVe1MscWini5MQ=' 'sha256-D08LOKAd9R3IkHQk+VCbwIGf6+7wj/pOX+A087Bw6Uw=' 'sha256-zTyHcRMsGo5fB7NZyTiDtTMaOPgogFaBGsD4qHowow8=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Xfi2lWpNsue3ofcSa6nKIqNj6Ud5N0Nl6+HJdsYSgNY=' 'sha256-QrjB1MbPYLmnffTbp57xa6SwKTdVSUGUyaLDtOnyJ+k=' 'sha256-5D4wNA0gquvq7Sf61eBW89gB3HsUgFRodwfD+xqdJ1A=' 'sha256-MTZjqdVUjV1hsF+JhmCtgeDHYfAsTrG21UtziozQcuk=' 'sha256-rk1tEqPINsoGRgCwen12cpcoXasuC27fzsuWLYZBRUo=' 'sha256-XfRhY2ZmUcUZgauUQmAyGP6ApIothf7mId/J1/L8Jic=' 'sha256-iVTpW3x9Jo/2JJE9gW0n0V8OrD0dojY1QOTkszlfuvg=' 'sha256-YO40Pa9U54kBXfBS8s7ySLVhwIuT7JC9cMSApha5DIk=' 'sha256-Y1N5nBZC8ff+SefgroskSzKLcohg/rpA+xcdgI334P0=' 'sha256-D08LOKAd9R3IkHQk+VCbwIGf6+7wj/pOX+A087Bw6Uw=' 'sha256-zTyHcRMsGo5fB7NZyTiDtTMaOPgogFaBGsD4qHowow8=' 'sha256-oYISwcu9ke0o6TuUMNjPJxQw8w6LC6/kQwqsZ5NKdh0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src data: blob:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'; worker-src 'self' blob:; manifest-src 'self'; upgrade-insecure-requests">
 <style>
 :root{
   color-scheme:light dark;
@@ -10262,16 +10262,30 @@ function loadAll() {
   for (const e of S.events) if (!calIds.has(e.cal)) e.cal = S.cals[0].id;
   S.view = S.settings.view;
 }
-function slimJson(v) { return JSON.stringify(v, (k, x) => (x === '' || x === null || x === false || (Array.isArray(x) && !x.length) || (x && typeof x === 'object' && !Array.isArray(x) && !Object.keys(x).length && k !== '') ? undefined : x)); }
+/* se omit doar câmpurile implicite ale evenimentului; intrările din `over` rămân exact (golirea unui câmp pe o apariție contează) */
+function slimEvent(e) {
+  const o = {};
+  for (const k of Object.keys(e)) { const x = e[k]; if (x === '' || x === null || x === false || (x && typeof x === 'object' && !Object.keys(x).length)) continue; o[k] = x; }
+  return o;
+}
+function slimJson(list) { return JSON.stringify(list.map(slimEvent)); }
 let saveTimer = 0;
-function persistSettings() { lsSet(KEYS.settings, JSON.stringify(S.settings)); }
-function persistMeta() { lsSet(KEYS.cals, JSON.stringify({ cals: S.cals, cats: S.cats, extra: S.extra })); }
+function storeFail() {
+  S.unsaved = true;
+  if ($('storeBar') || !document.body) return;
+  const bar = h('div', { id: 'storeBar', role: 'alert' }, h('span', null, t('store_fail')), h('button', { type: 'button', class: 'btn small' }, t('d_bk_export')));
+  bar.lastChild.addEventListener('click', exportBackup);
+  Object.assign(bar.style, { position: 'sticky', top: '0', zIndex: '50', display: 'flex', flexWrap: 'wrap', gap: '8px', alignItems: 'center', justifyContent: 'center', padding: '8px', background: '#7f1d1d', color: '#fff' });
+  document.body.prepend(bar);
+}
+function persistSettings() { if (!lsSet(KEYS.settings, JSON.stringify(S.settings))) storeFail(); }
+function persistMeta() { if (!lsSet(KEYS.cals, JSON.stringify({ cals: S.cals, cats: S.cats, extra: S.extra }))) storeFail(); }
 function flushEvents() {
   clearTimeout(saveTimer); saveTimer = 0;
   if (!S.dirty) return true;
   const ok = lsSet(KEYS.events, slimJson(S.events));
-  S.dirty = false;
-  if (!ok && storageOk === false && !S.warnedStore) { S.warnedStore = true; toast(t('store_fail')); }
+  S.dirty = !ok;
+  if (!ok) storeFail(); else { S.unsaved = false; const bar = $('storeBar'); if (bar) bar.remove(); }
   return ok;
 }
 function persistEvents() { S.dirty = true; clearTimeout(saveTimer); saveTimer = setTimeout(flushEvents, 350); }
@@ -10641,7 +10655,7 @@ function askScope(kind) {
 
 /* ---- operații pe date cu anulare ---- */
 const clone = o => JSON.parse(JSON.stringify(o));
-function changed() { persistEvents(); rebuildAlarmsSoon(); clearTimeout(S.cmeta); scheduleRender(); }
+function changed() { persistEvents(); flushEvents(); rebuildAlarmsSoon(); clearTimeout(S.cmeta); scheduleRender(); }
 function touch(ev) { ev.mod = Date.now(); ev.seq = (ev.seq || 0) + 1; invalidate(ev); }
 function findEv(id) { return S.events.find(e => e.id === id); }
 function undoable(msg, undoFn) { toast(msg, t('undo'), () => { undoFn(); changed(); }); }
@@ -10674,9 +10688,10 @@ function truncateSeries(ev, key) { // taie seria înainte de apariția `key`; î
 }
 function shiftKey(k, dMin) { const p = pw(k); if (!p) return k; const tot = p.d * 1440 + p.min + dMin; return k.length === 10 ? dstr(Math.floor(tot / 1440)) : wstr(Math.floor(tot / 1440), ((tot % 1440) + 1440) % 1440); }
 async function deleteInstance(inst) {
-  const ev = inst.ev;
+  let ev = inst.ev;
   if (!inst.rec) {
     if (!(await confirmDlg(t('del_t'), t('del_q', { x: inst.title || t('untitled') }), t('delete'), true))) return false;
+    ev = findEv(ev.id); if (!ev) return true;
     const snap = clone(ev);
     S.events = S.events.filter(e => e !== ev);
     changed(); undoable(t('deleted'), () => restoreSnap([snap]));
@@ -10684,6 +10699,7 @@ async function deleteInstance(inst) {
   }
   const sc = await askScope('delete');
   if (!sc) return false;
+  ev = findEv(ev.id); if (!ev) return true;
   const snap = clone(ev);
   if (sc === 'all' || (sc === 'future' && pw(inst.key).d <= prep(ev).sD)) S.events = S.events.filter(e => e !== ev);
   else if (sc === 'one') { ev.ex = (ev.ex || []).concat(inst.key); if (ev.over) delete ev.over[inst.key]; touch(ev); }
@@ -11086,11 +11102,16 @@ function saveEditor() {
     (errs.title ? $('ev-title') : errs.time ? $('ev-sd') : $('rc-type')).focus();
     return false;
   }
-  const mode = E.mode, ev = E.ev;
+  const mode = E.mode;
+  let ev = E.ev;
+  if (mode !== 'new') { // lista poate fi fost reîncărcată (alt tab)
+    const cur = findEv(ev.id);
+    if (cur) ev = cur; else S.events.push(ev);
+  }
   if (mode === 'new') {
     const ne = newEvent(Object.assign({ tags: ev.tags || [] }, D, { over: {} }));
     S.events.push(ne);
-    changed(); undoable(t('saved'), () => { S.events = S.events.filter(e => e.id !== ne.id); });
+    changed(); undoable(S.unsaved ? t('store_fail') : t('saved'), () => { S.events = S.events.filter(e => e.id !== ne.id); });
     jumpTo(viewDayOf(ne));
   } else {
     const snap = clone(ev);
@@ -11129,14 +11150,26 @@ function saveEditor() {
         const kk = dstr(kd);
         for (const k of Object.keys(ev.over || {})) if (k.slice(0, 10) >= kk) movedOver[k] = ev.over[k];
         const n = truncateSeries(ev, key);
+        // ora nouă deplasează excepțiile, datele adăugate și modificările seriei noi
+        const p0 = pw(key), p1 = pw(D.start);
+        const delta = !snap.allDay === !D.allDay ? (p1.d * 1440 + (D.allDay ? 0 : p1.min)) - (p0.d * 1440 + (snap.allDay ? 0 : p0.min)) : 0;
+        const moveKeys = (list, orig) => list.filter(k => !(orig || []).includes(k) || k.slice(0, 10) >= kk).map(k => (orig || []).includes(k) ? shiftKey(k, delta) : k);
+        const no = {};
+        for (const k of Object.keys(movedOver)) {
+          const o = Object.assign({}, movedOver[k]);
+          if (k === key) { delete o.start; delete o.end; }
+          if (delta && o.start) o.start = shiftKey(o.start, delta);
+          if (delta && o.end) o.end = shiftKey(o.end, delta);
+          no[shiftKey(k, delta)] = o;
+        }
         let rr = D.rrule;
         if (origRule && origRule.count && rr) { const nr = parseRRule(rr); if (nr && nr.count === origRule.count) rr = withEnd(rr, { count: Math.max(1, origRule.count - n) }); }
-        const ne = newEvent({ title: D.title, cal: D.cal, cat: D.cat, allDay: D.allDay, start: D.start, end: D.end, tz: D.tz, loc: D.loc, desc: D.desc, alarms: D.alarms, rrule: rr, ex: D.ex, rd: D.rd, over: movedOver, tags: ev.tags || [] });
+        const ne = newEvent({ title: D.title, cal: D.cal, cat: D.cat, allDay: D.allDay, start: D.start, end: D.end, tz: D.tz, loc: D.loc, desc: D.desc, alarms: D.alarms, rrule: rr, ex: moveKeys(D.ex, snap.ex), rd: moveKeys(D.rd, snap.rd), over: no, tags: ev.tags || [] });
         S.events.push(ne); createdId = ne.id;
       }
     }
     changed();
-    undoable(t('saved'), () => { restoreSnap([snap]); if (createdId) S.events = S.events.filter(e => e.id !== createdId); });
+    undoable(S.unsaved ? t('store_fail') : t('saved'), () => { restoreSnap([snap]); if (createdId) S.events = S.events.filter(e => e.id !== createdId); });
   }
   $('dlgEv').close();
   return true;
@@ -11183,7 +11216,7 @@ function wireEditor() {
     const inst = E.inst;
     if (!inst) return;
     $('dlgEv').close();
-    if (E.mode === 'all' && inst.rec) { const sn = clone(E.ev); if (await confirmDlg(t('del_t'), t('del_q', { x: inst.title || t('untitled') }), t('delete'), true)) { S.events = S.events.filter(e => e !== E.ev); changed(); undoable(t('deleted'), () => restoreSnap([sn])); } return; }
+    if (E.mode === 'all' && inst.rec) { E.ev = findEv(E.ev.id) || E.ev; const sn = clone(E.ev); if (await confirmDlg(t('del_t'), t('del_q', { x: inst.title || t('untitled') }), t('delete'), true)) { S.events = S.events.filter(e => e.id !== sn.id); changed(); undoable(t('deleted'), () => restoreSnap([sn])); } return; }
     await deleteInstance(inst);
   });
   $('ev-dup').addEventListener('click', () => {
@@ -12345,6 +12378,12 @@ function wireMain() {
   $('calList').addEventListener('change', e => { const c = S.cals.find(x => x.id === e.target.dataset.cal); if (c) { c.on = e.target.checked; persistMeta(); rebuildAlarmsSoon(); scheduleRender(); } });
   $('nextList').addEventListener('click', e => { const b = e.target.closest('[data-up]'); if (b) openView(S.nextInst[+b.dataset.up]); });
   window.addEventListener('pagehide', () => { flushEvents(); lsSet(KEYS.seen, String(Date.now())); });
+  window.addEventListener('beforeunload', e => { flushEvents(); if (S.unsaved) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('storage', e => {
+    if (S.unsaved || (e.key !== KEYS.events && e.key !== KEYS.cals && e.key !== KEYS.settings)) return;
+    const view = S.view;
+    loadAll(); S.view = view; setViewTz(S.settings.viewTz); clearCache(); fillSelects(); rebuildAlarmsSoon(); render();
+  });
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') { flushEvents(); lsSet(KEYS.seen, String(Date.now())); } else { tick(); } });
 }
 
