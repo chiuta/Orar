@@ -2,8 +2,8 @@
   "schema": 1,
   "slug": "orar",
   "name": "Orar",
-  "version": "2.4.0",
-  "updated": "2026-12-26",
+  "version": "2.4.1",
+  "updated": "2026-12-27",
   "description": "Orar: calendar offline cu vizualizări lună, săptămână, zi și agendă, evenimente recurente, fusuri orare, alarme, sărbători legale din România și fișiere .ics.",
   "egress": [],
   "permissions": [
@@ -20,8 +20,8 @@
     "clepsidra.events",
     "clepsidra.schedule"
   ],
-  "sizeBytes": 1094272,
-  "sha256": "ef6a0b5caf80f0a84ea922be1bb22dda4eb95b15e88369989b9821638aab4acd",
+  "sizeBytes": 1095031,
+  "sha256": "bf1d963b56aa872255171d841ac73f2bc3c0859d5b5c1733cdeab348d6de2814",
   "csp": {
     "present": true,
     "directives": {
@@ -78,7 +78,7 @@
     ]
   },
   "kit": {
-    "version": "1.8.3",
+    "version": "1.8.4",
     "modules": [
       "core",
       "exit",
